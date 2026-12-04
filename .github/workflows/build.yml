@@ -1,0 +1,37 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Actions are pinned to the commit of a release, so a moved tag cannot
+      # change what runs; the comment says which release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # nothing here pushes
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-m68k-linux-gnu binutils-m68k-linux-gnu
+      - name: Build the disk
+        run: make
+      - name: Run the game's logic on the build machine
+        run: |
+          make host
+          mkdir -p build/host/frames
+          build/host/host build/host/frames "f5 .5 f5 .20 u60 r20 f10 .20 u40"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: boomer-the-slop-ages
+          path: build/boomer.adf
+          if-no-files-found: error

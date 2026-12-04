@@ -1,0 +1,192 @@
+/* The 3D view: one ray per screen column through the map grid, then the
+   things, far to near, then the weapon. */
+#include "game.h"
+
+u16 zbuf[VIEW_W];
+
+#ifdef __mc68000__
+static inline u16 divu(u32 a, u16 b)
+{
+    __asm__("divu.w %1,%0" : "+d"(a) : "dm"(b));
+    return (u16)a;
+}
+static inline s16 divs(s32 a, s16 b)
+{
+    __asm__("divs.w %1,%0" : "+d"(a) : "dm"(b));
+    return (s16)a;
+}
+static inline s32 muls(s16 a, s16 b)
+{
+    s32 r = a;
+    __asm__("muls.w %1,%0" : "+d"(r) : "dm"(b));
+    return r;
+}
+static inline u32 mulu(u16 a, u16 b)
+{
+    u32 r = a;
+    __asm__("mulu.w %1,%0" : "+d"(r) : "dm"(b));
+    return r;
+}
+#else
+static inline u16 divu(u32 a, u16 b) { return (u16)(a / b); }
+static inline s16 divs(s32 a, s16 b) { return (s16)(a / b); }
+static inline s32 muls(s16 a, s16 b) { return (s32)a * b; }
+static inline u32 mulu(u16 a, u16 b) { return (u32)a * b; }
+#endif
+
+static void walls(void)
+{
+    s16 ca = sintab[pl.angle + 256], sa = sintab[pl.angle];
+    s16 plx = -(s16)(muls(sa, 169) >> 8);      /* camera plane, 0.66 long */
+    s16 ply = (s16)(muls(ca, 169) >> 8);
+    /* ray = dir + plane * (2x - 79) / 80, stepped in 16.16 */
+    s32 rx = ((s32)ca << 16) - ((s32)plx << 16) + muls(plx, 819);
+    s32 ry = ((s32)sa << 16) - ((s32)ply << 16) + muls(ply, 819);
+    s32 rxs = muls(plx, 1638), rys = muls(ply, 1638);
+    u16 fx = pl.x & 255, fy = pl.y & 255;
+    u8 *dst = chunky;
+    int x;
+
+    for (x = 0; x < VIEW_W; x++, rx += rxs, ry += rys, dst++) {
+        s16 rdx = rx >> 16, rdy = ry >> 16;
+        u16 adx = rdx < 0 ? -rdx : rdx, ady = rdy < 0 ? -rdy : rdy;
+        u16 ddx, ddy, tx, h;
+        u32 sdx, sdy, perp;
+        s16 stepx, stepy;
+        u16 cell = (pl.y >> 8) * MAP_W + (pl.x >> 8);
+        u8 side, wall, shade;
+
+        if (adx < 128) adx = 128;
+        if (ady < 128) ady = 128;
+        ddx = divu(4194304UL, adx);            /* distance between two x grid lines */
+        ddy = divu(4194304UL, ady);
+        if (rdx < 0) { stepx = -1; sdx = mulu(fx, ddx) >> 8; }
+        else         { stepx = 1;  sdx = mulu(256 - fx, ddx) >> 8; }
+        if (rdy < 0) { stepy = -MAP_W; sdy = mulu(fy, ddy) >> 8; }
+        else         { stepy = MAP_W;  sdy = mulu(256 - fy, ddy) >> 8; }
+
+        for (;;) {
+            if (sdx < sdy) { perp = sdx; sdx += ddx; cell += stepx; side = 0; }
+            else           { perp = sdy; sdy += ddy; cell += stepy; side = 1; }
+            wall = map[cell];
+            if (!wall)
+                continue;
+            if (perp > 0x7fff) perp = 0x7fff;
+            /* where along the wall, 0-31 */
+            if (side == 0) {
+                tx = (u16)(pl.y + (s16)(muls((s16)perp, rdy) >> 14)) >> 3 & 31;
+                if (rdx < 0) tx = 31 - tx;
+            } else {
+                tx = (u16)(pl.x + (s16)(muls((s16)perp, rdx) >> 14)) >> 3 & 31;
+                if (rdy > 0) tx = 31 - tx;
+            }
+            if (dooramt[cell]) {               /* a door slides aside */
+                if (tx < dooramt[cell])
+                    continue;
+                tx -= dooramt[cell];
+            }
+            break;
+        }
+        if (perp < 40) perp = 40;
+        zbuf[x] = (u16)perp;
+        h = divu(FOCAL, (u16)perp);
+        shade = (perp >= 0x280) + (perp >= 0x580) + side;
+        if (shade > 2) shade = 2;
+        draw_wall_col(dst, tex_data[(wall - 1) * 3 + shade] + tx * TEX, h);
+    }
+}
+
+/* which picture a thing shows right now */
+static const u8 *thing_sprite(const Thing *t)
+{
+    static const u8 base[] = { 0, S_BLOB_A, S_MAGE_A, S_KING_A, S_COFFEE, S_BOLTS, S_SHOT,
+                               S_KEY, S_GUN, S_GOLD, S_BARREL, S_CANDLES, S_BONES };
+    u8 s;
+    if (t->type == T_BALL) s = S_BALL;
+    else if (t->type == T_SPLAT) s = S_SPLAT_A + t->frame;
+    else {
+        s = base[t->type];
+        if (t->type <= T_KING) {
+            if (t->state == ST_DEAD) s += t->type == T_MAGE ? 4 : 3;
+            else if (t->state == ST_HURT) s += t->type == T_MAGE ? 3 : 2;
+            else if (t->state == ST_ATTACK && t->type == T_MAGE) s += 2;
+            else s += t->frame;
+        }
+    }
+    return spr_data[s];
+}
+
+static void sprites(void)
+{
+    static u8 order[MAX_THINGS];
+    static s16 depth[MAX_THINGS], lat[MAX_THINGS];
+    s16 ca = sintab[pl.angle + 256], sa = sintab[pl.angle];
+    int n = 0, i, j;
+
+    for (i = 0; i < MAX_THINGS; i++) {
+        const Thing *t = &things[i];
+        s16 dx, dy, d, l;
+        if (!t->type)
+            continue;
+        dx = t->x - pl.x;
+        dy = t->y - pl.y;
+        d = (muls(dx, ca) + muls(dy, sa)) >> 14;
+        if (d < 48)
+            continue;
+        l = (muls(dy, ca) - muls(dx, sa)) >> 14;
+        if (l > d + 256 || -l > d + 256)       /* well outside the view */
+            continue;
+        depth[i] = d;
+        lat[i] = l;
+        for (j = n++; j > 0 && depth[order[j - 1]] < d; j--)
+            order[j] = order[j - 1];
+        order[j] = i;
+    }
+    for (i = 0; i < n; i++) {
+        const Thing *t = &things[order[i]];
+        const u8 *spr = thing_sprite(t);
+        u16 d = depth[order[i]];
+        s16 size = divu(FOCAL, d);
+        s16 cx = VIEW_W / 2 + divs(muls(lat[order[i]], 61), d);
+        s16 x0 = cx - (size >> 1), x1, y0, y1, x;
+        u32 step, u, v0 = 0;
+        if (size > 500) size = 500;
+        if (size < 2) continue;
+        step = steptab[size];
+        x1 = x0 + size;
+        y0 = VIEW_H / 2 - (size >> 1);
+        y1 = y0 + size;
+        u = 0;
+        if (x0 < 0) { u = step * (u32)-x0; x0 = 0; }
+        if (x1 > VIEW_W) x1 = VIEW_W;
+        if (y0 < 0) { v0 = step * (u32)-y0; y0 = 0; }
+        if (y1 > VIEW_H) y1 = VIEW_H;
+        for (x = x0; x < x1; x++, u += step)
+            if (d < zbuf[x])
+                draw_spr_col(chunky + y0 * VIEW_W + x, spr + ((u >> 16) & 31) * TEX,
+                             v0, step, y1 - y0);
+    }
+}
+
+static void weapon(void)
+{
+    static const s8 bobx[8] = { 0, 1, 2, 1, 0, -1, -2, -1 };
+    static const s8 boby[8] = { 0, 1, 2, 1, 0, 1, 2, 1 };
+    const u8 *w = wpn_data[pl.weapon * 2 + (pl.wframe != 0)];
+    int ph = pl.bob >> 2 & 7, x;
+    int x0 = (VIEW_W - WPN_W) / 2 + 6 + bobx[ph];
+    int y0 = VIEW_H - WPN_H + 2 + boby[ph];
+    if (game_state == GS_DEAD) {
+        y0 += state_timer;
+        if (y0 >= VIEW_H) return;
+    }
+    for (x = 0; x < WPN_W; x++)
+        draw_spr_col(chunky + y0 * VIEW_W + x0 + x, w + x * WPN_H, 0, 0x10000, VIEW_H - y0);
+}
+
+void render_view(void)
+{
+    walls();
+    sprites();
+    weapon();
+}
