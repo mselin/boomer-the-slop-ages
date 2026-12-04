@@ -23,15 +23,52 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             gcc-m68k-linux-gnu binutils-m68k-linux-gnu
-      - name: Build the disk
-        run: make
+      - name: Build the disk and the page
+        run: make all site
       - name: Run the game's logic on the build machine
         run: |
           make host
           mkdir -p build/host/frames
           build/host/host build/host/frames "f5 .5 f5 .20 u60 r20 f10 .20 u40"
+      - name: Check the page's HTML
+        run: npx --yes html-validate@11.21.1 site/index.html
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: boomer-the-slop-ages
-          path: build/boomer.adf
+          path: |
+            build/boomer.adf
+            build/site
           if-no-files-found: error
+
+  # Publishes build/site with GitHub Pages at
+  # https://mselin.github.io/boomer-the-slop-ages/. Off until the repository
+  # variable PUBLISH_PAGES is set to "true" (and the repository's Pages source
+  # is "GitHub Actions"): the repository is private, and a Pages site would be
+  # public.
+  pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PUBLISH_PAGES == 'true'
+    needs: [build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: boomer-the-slop-ages
+          path: build
+      # Named after the run's attempt, so that re-running this job deploys
+      # its own upload instead of tripping over the previous attempt's.
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build/site
+          name: github-pages-${{ github.run_attempt }}
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

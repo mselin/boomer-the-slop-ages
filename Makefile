@@ -1,6 +1,7 @@
 # BOOMER: THE SLOP AGES - an Amiga 500 boot disk.
 #   make        build/boomer.adf
 #   make host   build/host/host, the PC harness that writes frames as pictures
+#   make site   build/site, the page with the browser player, the disk and screenshots
 #   make test   boot the disk in FS-UAE and check what is on the screen
 CROSS  ?= m68k-linux-gnu-
 CC      = $(CROSS)gcc
@@ -43,10 +44,14 @@ $(B)/host/host: tools/host.c src/game.c src/render.c src/gfx.c src/main.c $(B)/a
 	@mkdir -p $(B)/host
 	cc -O1 -g -Wall -Wextra -Ibuild -Isrc -o $@ tools/host.c src/game.c src/render.c src/gfx.c src/main.c $(B)/assets.c
 
+site: $(B)/boomer.adf site/index.html docs/title.png docs/level1.png
+	@mkdir -p $(B)/site
+	cp site/index.html docs/title.png docs/level1.png $(B)/boomer.adf $(B)/site/
+
 test: $(B)/boomer.adf
 	sh tools/smoke_test.sh $(B)/boomer.adf
 
 clean:
 	rm -rf $(B)
 
-.PHONY: all host test clean
+.PHONY: all host site test clean

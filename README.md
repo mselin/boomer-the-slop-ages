@@ -50,6 +50,19 @@ make test       # boot the disk in FS-UAE without a screen and check what it sho
 `make test` also needs `fs-uae xvfb xdotool x11-apps imagemagick`. FS-UAE
 boots the disk with its built-in ROM replacement.
 
+## The web page
+
+`make site` puts a page, the disk and the screenshots in `build/site`. The
+page has a download link and a *Play in the browser* button, which opens the
+[vAmigaWeb](https://github.com/vAmigaWeb/vAmigaWeb) emulator from its own site
+in a frame, with the AROS ROM, and hands it the disk. To try it locally:
+`python3 -m http.server -d build/site` and open the address it prints.
+
+The `pages` job in `.github/workflows/build.yml` publishes that folder with
+GitHub Pages. It stays off until the repository variable `PUBLISH_PAGES` is
+`true` and the repository's Pages source is "GitHub Actions", because a Pages
+site is public even when the repository is private.
+
 ## How it works
 
 - **The view** is a raycaster: 80 columns of 48 pixels, one ray per column

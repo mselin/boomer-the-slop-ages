@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Boomer: the Slop Ages, a shooter for the Amiga 500</title>
+    <meta name="description" content="A small first-person shooter for the Amiga 500: a grumpy old knight, a cane, a crossbow and a blunderbuss against three levels of slop. Play it in your browser or download the boot disk for a real Amiga.">
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; background: #0b0a08; color: #d8d2c4; font: 18px/1.55 system-ui, sans-serif; }
+      main { max-width: 49rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+      h1 { margin: 0; color: #7fdc4a; font: 900 clamp(2.6rem, 11vw, 5rem)/0.95 Impact, "Arial Black", system-ui, sans-serif; letter-spacing: 0.04em; text-shadow: 0 0.07em 0 #2c6b1a; }
+      .sub { margin: 0.5rem 0 1.5rem; color: #f0c040; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; }
+      h2 { color: #f0c040; font-size: 1.2rem; margin: 2.25rem 0 0.5rem; }
+      a { color: #9fe870; }
+      .get { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 0.5rem; }
+      .get a, .get button { display: inline-block; padding: 0.8rem 1.3rem; border: 2px solid #7fdc4a; border-radius: 0.4rem; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+      .get button { background: #7fdc4a; color: #0b0a08; }
+      .get a { background: none; color: #7fdc4a; }
+      .get a:hover, .get a:focus-visible, .get button:hover, .get button:focus-visible { background: #f0c040; border-color: #f0c040; color: #0b0a08; }
+      #player { margin: 1.25rem 0; }
+      #player iframe { display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid #3a352c; background: #000; }
+      #player p { margin: 0.5rem 0 0; }
+      .shots { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+      img { max-width: 100%; height: auto; image-rendering: pixelated; border: 1px solid #3a352c; }
+      .keys { overflow-x: auto; }
+      table { border-collapse: collapse; }
+      th, td { text-align: left; padding: 0.35rem 1rem 0.35rem 0; border-bottom: 1px solid #3a352c; vertical-align: top; }
+      thead th { color: #a59d8c; font-weight: 600; }
+      small { color: #a59d8c; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>BOOMER</h1>
+      <p class="sub">The Slop Ages</p>
+
+      <p>A small first-person shooter for the <strong>Amiga 500</strong>. The year is 1992. Or 992. Who counts. The prompt wizards have opened a gate and the kingdom is knee deep in slop: wobbly, confident and wrong. Only one man is old enough and grumpy enough to remember how things were made before. By hand. Uphill. They call him the Boomer.</p>
+
+      <div class="get">
+        <button type="button" id="play">Play in the browser</button>
+        <a href="boomer.adf" download="boomer.adf">Download the Amiga disk (.adf)</a>
+      </div>
+      <small>The disk is an 880 KB boot disk for an A500 (PAL, 512 KB chip memory).</small>
+
+      <div id="player" hidden>
+        <p id="status" role="status"></p>
+      </div>
+
+      <div class="shots">
+        <img src="title.png" width="376" height="264" alt="The title screen: BOOMER in dripping green letters on a brick wall, THE SLOP AGES in yellow below.">
+        <img src="level1.png" width="376" height="264" alt="The game: a stone corridor with a wooden door seen over a crossbow, and a status bar with health, weapon, a helmeted face and ammunition.">
+      </div>
+
+      <h2>What is in it</h2>
+      <p>The Boomer carries a walking cane, a crossbow and, once found, a blunderbuss. Slop blobs wobble up and bite, prompt wizards throw balls of slop from a distance, and the Slop King waits in the last of three levels to be unplugged. Along the way: doors, a locked one and its key, coffee for health, bolts, shot and gold.</p>
+
+      <h2>In the browser</h2>
+      <p>The button starts an Amiga emulator from another site inside this page and puts the disk in its drive. Click the picture once so that it gets the keyboard and may play sound. The cursor keys are the joystick and space is fire; the other keys work as in the table below.</p>
+
+      <h2>On an Amiga</h2>
+      <p>Write <code>boomer.adf</code> to a floppy, or put it on a floppy emulator, and boot the Amiga from it. In an emulator such as FS-UAE or WinUAE, pick an A500 and insert the file in DF0. The disk starts by itself; there is no Workbench.</p>
+
+      <h2>Controls</h2>
+      <div class="keys">
+        <table>
+          <thead>
+            <tr><th scope="col">Action</th><th scope="col">Joystick (port 2)</th><th scope="col">Keyboard</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Walk, turn</th><td>stick</td><td>cursor keys, or W S and Q E</td></tr>
+            <tr><th scope="row">Strafe</th><td></td><td>A D, or Alt with left or right</td></tr>
+            <tr><th scope="row">Fire</th><td>button</td><td>space, Ctrl or Return</td></tr>
+            <tr><th scope="row">Weapon</th><td></td><td>1 cane, 2 crossbow, 3 blunderbuss, Tab for the next</td></tr>
+            <tr><th scope="row">Pause, music</th><td></td><td>P, M</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>About</h2>
+      <p>The title is a pun; everything else is its own. The hero, the monsters, the levels, the art and the tune are original and generated from the <a href="https://github.com/mselin/boomer-the-slop-ages">source</a>, and this page and the disk are rebuilt every time the source changes. A stock A500 draws the textured 3D view at about ten frames a second.</p>
+      <p>The browser version runs in <a href="https://github.com/vAmigaWeb/vAmigaWeb">vAmigaWeb</a> (GPL-3.0), an emulator on its own site, with the open-source AROS ROM in place of Kickstart.</p>
+      <p><small>Copyright (C) 2026 mselin.</small></p>
+    </main>
+    <script>
+      // "Play in the browser": show vAmigaWeb in a frame and hand it the disk.
+      // Once the emulator answers that it is running, the disk, fetched from
+      // next to this page, is posted to it.
+      (function () {
+        var EMU = "https://vamigaweb.github.io";
+        var SETUP = { AROS: true, port2: true, navbar: false, dialog_on_disk: false };
+        var button = document.getElementById("play");
+        var player = document.getElementById("player");
+        var status = document.getElementById("status");
+        var frame = null, disk = null, sent = false;
+
+        function insert() {
+          if (sent || !disk || !frame || !frame.dataset.up) return;
+          sent = true;
+          // Naming the disk for drive 0 first makes the emulator insert it
+          // without asking which drive.
+          frame.contentWindow.postMessage({ cmd: "script", script: "df_mount_list=['boomer.adf'];" }, EMU);
+          frame.contentWindow.postMessage({ cmd: "load", file_name: "boomer.adf", file: disk }, EMU);
+          status.textContent = "Disk inserted. Click the picture, then press space.";
+          frame.focus();
+        }
+
+        window.addEventListener("message", function (event) {
+          if (event.origin !== EMU || !frame || event.source !== frame.contentWindow) return;
+          if (event.data && event.data.msg === "render_run_state" && event.data.value) {
+            frame.dataset.up = "1";
+            insert();
+          }
+        });
+
+        // The emulator only says how it is doing when asked.
+        function ask() {
+          if (sent) return;
+          try { frame.contentWindow.postMessage("poll_state", EMU); } catch (e) { /* not loaded yet */ }
+          setTimeout(ask, 500);
+        }
+
+        button.addEventListener("click", function () {
+          if (frame) { frame.focus(); return; }
+          player.hidden = false;
+          status.textContent = "Starting the emulator…";
+          frame = document.createElement("iframe");
+          frame.title = "Boomer: the Slop Ages in the vAmigaWeb emulator";
+          frame.allow = "autoplay; fullscreen; gamepad";
+          frame.src = EMU + "/#" + encodeURIComponent(JSON.stringify(SETUP));
+          player.insertBefore(frame, status);
+          frame.addEventListener("load", ask, { once: true });
+          fetch("boomer.adf").then(function (r) {
+            if (!r.ok) throw new Error(r.status);
+            return r.arrayBuffer();
+          }).then(function (buf) {
+            disk = new Uint8Array(buf);
+            insert();
+          }).catch(function () {
+            status.textContent = "The disk could not be loaded. Use the download instead.";
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
