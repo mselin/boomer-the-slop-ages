@@ -257,7 +257,9 @@ static void fire(void)
             if (d > 460 || l > 170)
                 continue;
         } else if (pl.weapon == 1) {
-            if (l > 72)
+            /* the bolt is helped towards what the player is roughly
+               facing: the allowed miss grows with the distance */
+            if (l > 80 + (d >> 4))
                 continue;
         } else {
             if (d > 1800 || l > (d >> 2) + 90)
@@ -267,9 +269,18 @@ static void fire(void)
             continue;
         if (pl.weapon == 2)
             hurt_thing(t, d < 500 ? 7 : d < 1000 ? 4 : 2);
-        else if (d < bestd) {
-            bestd = d;
-            best = t;
+        else if (pl.weapon == 0) {
+            if (d < bestd) {
+                bestd = d;
+                best = t;
+            }
+        } else {
+            /* of several in the cone, the one nearest the middle of the view */
+            s16 off = (s16)(((s32)l << 8) / d);
+            if (off < bestd) {
+                bestd = off;
+                best = t;
+            }
         }
     }
     if (best)
@@ -283,8 +294,21 @@ static void player_tick(u16 in)
     int i;
     last_in = in;
 
-    if (in & IN_LEFT) pl.angle = (pl.angle - 22) & 1023;
-    if (in & IN_RIGHT) pl.angle = (pl.angle + 22) & 1023;
+    /* Turning starts slowly and speeds up while the key is held: a tap is a
+       fine correction of about two degrees, a held key a quick turn. */
+    {
+        static const u8 turn_speed[] = { 5, 5, 6, 8, 10, 13, 16, 19, 22 };
+        static u8 turn_held;
+        static u16 turn_dir;
+        u16 dir = in & (IN_LEFT | IN_RIGHT);
+        if (!dir || dir != turn_dir)
+            turn_held = 0;
+        else if (turn_held < sizeof turn_speed - 1)
+            turn_held++;
+        turn_dir = dir;
+        if (dir == IN_LEFT) pl.angle = (pl.angle - turn_speed[turn_held]) & 1023;
+        if (dir == IN_RIGHT) pl.angle = (pl.angle + turn_speed[turn_held]) & 1023;
+    }
     if (in & IN_UP) f = 30;
     if (in & IN_DOWN) f = -22;
     if (in & IN_SLEFT) s = -24;

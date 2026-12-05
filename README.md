@@ -105,3 +105,10 @@ A stock A500 manages about 10 frames a second; the game logic runs at a fixed
 Not checked: the smoke test looks at the picture only, so the sound has been
 tested by the emulator not crashing rather than by ear, and nothing has run on
 a physical Amiga yet.
+
+## Licence
+
+Copyright (C) 2026 mselin. This program is free software: you can
+redistribute it and/or modify it under the terms of the GNU General Public
+License, version 3, as published by the Free Software Foundation. It comes
+without any warranty. See [LICENSE](LICENSE).
