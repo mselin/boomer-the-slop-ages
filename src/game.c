@@ -259,7 +259,7 @@ static void fire(void)
         } else if (pl.weapon == 1) {
             /* the bolt is helped towards what the player is roughly
                facing: the allowed miss grows with the distance */
-            if (l > 80 + (d >> 4))
+            if (l > 100 + (d >> 3))
                 continue;
         } else {
             if (d > 1800 || l > (d >> 2) + 90)
