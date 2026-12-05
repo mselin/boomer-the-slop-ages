@@ -59,9 +59,9 @@ in a frame, with the AROS ROM, and hands it the disk. To try it locally:
 `python3 -m http.server -d build/site` and open the address it prints.
 
 The `pages` job in `.github/workflows/build.yml` publishes that folder with
-GitHub Pages. It stays off until the repository variable `PUBLISH_PAGES` is
-`true` and the repository's Pages source is "GitHub Actions", because a Pages
-site is public even when the repository is private.
+GitHub Pages on every push to `main`, at
+<https://mselin.github.io/boomer-the-slop-ages/>. The repository's Pages
+source has to be "GitHub Actions".
 
 ## How it works
 

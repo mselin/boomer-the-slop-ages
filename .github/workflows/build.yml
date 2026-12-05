@@ -41,12 +41,10 @@ jobs:
           if-no-files-found: error
 
   # Publishes build/site with GitHub Pages at
-  # https://mselin.github.io/boomer-the-slop-ages/. Off until the repository
-  # variable PUBLISH_PAGES is set to "true" (and the repository's Pages source
-  # is "GitHub Actions"): the repository is private, and a Pages site would be
-  # public.
+  # https://mselin.github.io/boomer-the-slop-ages/ from main. Needs the
+  # repository's Pages source to be "GitHub Actions".
   pages:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PUBLISH_PAGES == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: [build]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
