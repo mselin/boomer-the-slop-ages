@@ -21,10 +21,11 @@
       #player { margin: 1.25rem 0; }
       #player iframe { display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid #3a352c; background: #000; }
       #player p { margin: 0.5rem 0 0; }
-      #pad { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+      #pad div { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
       #pad button { flex: 1 1 0; min-width: 0; min-height: 3.2rem; padding: 0.3rem 0.2rem; border: 2px solid #5a5446; border-radius: 0.4rem; background: #1b1915; color: #d8d2c4; font: inherit; font-weight: 700; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
       #pad button.strafe { flex-grow: 1.6; border-color: #7fdc4a; color: #7fdc4a; }
       #pad button[data-down] { background: #f0c040; border-color: #f0c040; color: #0b0a08; }
+      #pad button.small { min-height: 2.4rem; font-weight: 400; }
       #pad span { display: block; font-size: 0.7rem; font-weight: 400; }
       .shots { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
       img { max-width: 100%; height: auto; image-rendering: pixelated; border: 1px solid #3a352c; }
@@ -50,11 +51,17 @@
 
       <div id="player" hidden>
         <div id="pad" hidden>
-          <button type="button" class="strafe" data-key="32" aria-label="Strafe left">&#9664;<span>strafe</span></button>
-          <button type="button" data-key="1" aria-label="Weapon 1, cane">1<span>cane</span></button>
-          <button type="button" data-key="2" aria-label="Weapon 2, crossbow">2<span>bow</span></button>
-          <button type="button" data-key="3" aria-label="Weapon 3, blunderbuss">3<span>gun</span></button>
-          <button type="button" class="strafe" data-key="34" aria-label="Strafe right">&#9654;<span>strafe</span></button>
+          <div>
+            <button type="button" class="strafe" data-key="32" aria-label="Strafe left">&#9664;<span>strafe</span></button>
+            <button type="button" data-key="1" aria-label="Weapon 1, cane">1<span>cane</span></button>
+            <button type="button" data-key="2" aria-label="Weapon 2, crossbow">2<span>bow</span></button>
+            <button type="button" data-key="3" aria-label="Weapon 3, blunderbuss">3<span>gun</span></button>
+            <button type="button" class="strafe" data-key="34" aria-label="Strafe right">&#9654;<span>strafe</span></button>
+          </div>
+          <div>
+            <button type="button" class="small" data-key="25">Pause</button>
+            <button type="button" class="small" data-key="55">Music on / off</button>
+          </div>
         </div>
         <p id="status" role="status"></p>
       </div>
@@ -69,7 +76,7 @@
       <p>The Boomer carries a walking cane, a crossbow and, once found, a blunderbuss. Slop blobs wobble up and bite, prompt wizards throw balls of slop from a distance, and the Slop King waits in the last of three levels to be unplugged. Along the way: doors, a locked one and its key, coffee for health, bolts, shot and gold.</p>
 
       <h2>In the browser</h2>
-      <p>The button starts an Amiga emulator from another site inside this page and puts the disk in its drive. Click the picture once so that it gets the keyboard and may play sound. The cursor keys are the joystick and space is fire; the other keys work as in the table below. On a phone or tablet the emulator shows a stick on the left of the picture and a fire button on the right. The buttons under the picture strafe while they are held and choose the weapon. For a bigger picture, <a class="tab" href="https://vamigaweb.github.io/#AROS=true#port2=true#dialog_on_disk=false#https://mselin.github.io/boomer-the-slop-ages/boomer.adf">open the emulator in its own tab</a>.</p>
+      <p>The button starts an Amiga emulator from another site inside this page and puts the disk in its drive. Click the picture once so that it gets the keyboard and may play sound. The cursor keys are the joystick and space is fire; the other keys work as in the table below. On a phone or tablet the emulator shows a stick on the left of the picture and a fire button on the right. The buttons under the picture strafe while they are held and choose the weapon; a second row pauses the game and turns the music on or off. For a bigger picture, <a class="tab" href="https://vamigaweb.github.io/#AROS=true#port2=true#dialog_on_disk=false#https://mselin.github.io/boomer-the-slop-ages/boomer.adf">open the emulator in its own tab</a>.</p>
 
       <h2>On an Amiga</h2>
       <p>Write <code>boomer.adf</code> to a floppy, or put it on a floppy emulator, and boot the Amiga from it. In an emulator such as FS-UAE or WinUAE, pick an A500 and insert the file in DF0. The disk starts by itself; there is no Workbench.</p>
@@ -131,7 +138,7 @@
 
         // The buttons under the picture hold an Amiga key down in the
         // emulator for as long as they are pressed. data-key is the Amiga's
-        // raw key code: 32 and 34 are A and D, 1 to 3 the digits.
+        // raw key code: 32 and 34 are A and D, 1 to 3 the digits, 25 P, 55 M.
         Array.prototype.forEach.call(document.querySelectorAll("#pad button"), function (b) {
           var code = Number(b.dataset.key);
           function key(down) {
