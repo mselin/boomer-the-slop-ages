@@ -67,6 +67,7 @@ u16 plat_input(void)
             case '3': bits |= IN_W3; break;
             case 'n': bits |= IN_NEXT; break;
             case 'p': bits |= IN_PAUSE; break;
+            case 'm': bits |= IN_MAP; break;
             default: bits |= 0x8000; break;
             }
         }

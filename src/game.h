@@ -25,6 +25,7 @@ typedef struct {
     s16 health;
     u8 bolts, shot, weapon, has_gun, has_key;
     u8 cooldown, wframe, hurt, glow, mood, moodtime, bob;
+    u8 heading;                   /* compass point, 0 = east, clockwise, 8 to the circle */
     u16 gold;
 } Player;
 
@@ -34,6 +35,8 @@ extern Player pl;
 extern Thing things[MAX_THINGS];
 extern u8 map[MAP_W * MAP_W];
 extern u8 dooramt[MAP_W * MAP_W];
+extern u8 map_cols, map_rows;       /* the part of the grid the level uses */
+extern u8 seen[MAP_W * MAP_W];     /* for the automap: what a ray has reached */
 extern u8 level, game_state;
 extern u16 kills, monsters, level_time, state_timer;
 extern const char *message;
@@ -45,6 +48,7 @@ void level_load(int n);
 void game_tick(u16 in);
 
 void render_view(void);
+void render_map(void);
 
 void g_clear(void);
 void g_text(int cx, int y, const char *s, int col);

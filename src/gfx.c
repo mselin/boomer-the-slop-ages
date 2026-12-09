@@ -146,6 +146,10 @@ void hud_update(void)
     g_num(buf, pl.shot, 2);
     g_big(31, HUD_Y + 16, buf, pl.weapon == 2 ? 14 : 4);
     g_text(36, HUD_Y + 16, pl.has_key ? "YES" : " - ", pl.has_key ? 14 : 2);
+    {
+        static const char *const point[8] = { "E ", "SE", "S ", "SW", "W ", "NW", "N ", "NE" };
+        g_text(36, HUD_Y + 27, point[pl.heading], 7);
+    }
     mood = game_state == GS_DEAD ? 3 : pl.hurt ? 1 : pl.moodtime ? 2 : 0;
     face(mood);
     g_fill(0, HUD_Y + 38, 40, 8);

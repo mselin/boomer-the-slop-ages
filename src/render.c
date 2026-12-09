@@ -69,6 +69,7 @@ static void walls(void)
             if (sdx < sdy) { perp = sdx; sdx += ddx; cell += stepx; side = 0; }
             else           { perp = sdy; sdy += ddy; cell += stepy; side = 1; }
             wall = map[cell];
+            seen[cell] = 1;
             if (!wall)
                 continue;
             if (perp > 0x7fff) perp = 0x7fff;
@@ -189,4 +190,36 @@ void render_view(void)
     walls();
     sprites();
     weapon();
+}
+
+/* The automap, in place of the 3D view: two pixels to the map cell, north
+   up, in the middle of the view, showing what the rays have reached so far.
+   The view holds 40 by 24 cells; the levels are smaller than that. */
+void render_map(void)
+{
+    static const s8 nose[8][2] = { {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1} };
+    static const u8 wallcol[] = { 2, 4, 6, 10, 10, 13, 15, 10, 8, 4, 7 };
+    int rows = map_rows > VIEW_H / 2 ? VIEW_H / 2 : map_rows;
+    int ox = (VIEW_W - 2 * map_cols) >> 1, oy = (VIEW_H - 2 * rows) >> 1;
+    int r, c, px, py;
+    u8 *d = chunky;
+
+    for (r = 0; r < VIEW_W * VIEW_H; r++)
+        d[r] = 1;
+    for (r = 0; r < rows; r++) {
+        const u8 *m = map + r * MAP_W, *s = seen + r * MAP_W;
+        d = chunky + (oy + r * 2) * VIEW_W + ox;
+        for (c = 0; c < map_cols; c++, d += 2)
+            if (s[c]) {
+                /* an open door shows as floor */
+                u8 col = dooramt[r * MAP_W + c] > 16 ? 2 : wallcol[m[c]];
+                d[0] = d[1] = d[VIEW_W] = d[VIEW_W + 1] = col;
+            }
+    }
+    px = ox + (pl.x >> 7);
+    py = oy + (pl.y >> 7);
+    if (py < VIEW_H - 1) {
+        chunky[py * VIEW_W + px] = 5;
+        chunky[(py + nose[pl.heading][1]) * VIEW_W + px + nose[pl.heading][0]] = 14;
+    }
 }

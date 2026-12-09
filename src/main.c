@@ -82,7 +82,7 @@ static void stats(const char *head, const char *foot)
 static int play(void)
 {
     u32 last;
-    u16 tint = 0, pause = 0, in, lastin = 0;
+    u16 tint = 0, pause = 0, showmap = 0, in, lastin = 0;
 
     g_clear();
     hud_init();
@@ -108,11 +108,16 @@ static int play(void)
             message_time = 0;
             hud_dirty = 1;
         }
+        if (in & ~lastin & IN_MAP)
+            showmap ^= 1;
         lastin = in;
         if (!pause)
             while (n--)
                 game_tick(in);
-        render_view();
+        if (showmap && game_state == GS_PLAY)
+            render_map();
+        else
+            render_view();
         t = pl.hurt ? 0x400 + (pl.hurt > 3 ? 0x300 : 0) : pl.glow ? 0x220 : 0;
         if (t != tint) {
             tint = t;

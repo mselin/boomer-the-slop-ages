@@ -33,6 +33,7 @@ emulator. It takes over the machine from its own boot block; no Workbench.
 | strafe | | A D, or Alt with left/right |
 | fire | button | space, Ctrl or Return |
 | weapon | | 1 cane, 2 crossbow, 3 blunderbuss, Tab next |
+| map | | Z: the automap of what you have seen, north up |
 | pause, music | | P, M |
 
 ## Build

@@ -160,6 +160,7 @@ u16 plat_input(void)
     if (keys[0x03]) in |= IN_W3;
     if (keys[0x42]) in |= IN_NEXT;
     if (keys[0x19]) in |= IN_PAUSE;
+    if (keys[0x31]) in |= IN_MAP;                /* Z */
     if (joy & 2) in |= IN_RIGHT;
     if (joy & 0x200) in |= IN_LEFT;
     if ((joy ^ joy >> 1) & 1) in |= IN_DOWN;

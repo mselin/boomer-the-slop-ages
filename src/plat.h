@@ -34,6 +34,7 @@ typedef int s32;
 #define IN_W3     0x200
 #define IN_NEXT   0x400           /* next weapon */
 #define IN_PAUSE  0x800
+#define IN_MAP    0x1000          /* the automap on and off */
 
 enum { SFX_CANE, SFX_BOW, SFX_BOOM, SFX_SPLAT, SFX_DIE, SFX_OUCH, SFX_PICKUP,
        SFX_DOOR, SFX_CAST, SFX_NOPE, NSFX };

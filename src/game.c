@@ -6,6 +6,8 @@ Player pl;
 Thing things[MAX_THINGS];
 u8 map[MAP_W * MAP_W];
 u8 dooramt[MAP_W * MAP_W];
+u8 seen[MAP_W * MAP_W];
+u8 map_cols, map_rows;
 u8 level, game_state;
 u16 kills, monsters, level_time, state_timer;
 const char *message;
@@ -341,6 +343,12 @@ static void player_tick(u16 in)
         pl.bob += 3;
     }
 
+    i = (pl.angle + 64) >> 7 & 7;
+    if (i != pl.heading) {
+        pl.heading = i;
+        hud_dirty = 1;
+    }
+
     if (press & IN_W1) pl.weapon = 0;
     if (press & IN_W2) pl.weapon = 1;
     if ((press & IN_W3) && pl.has_gun) pl.weapon = 2;
@@ -546,10 +554,16 @@ void level_load(int n)
     int i;
     level = n;
     ndoors = 0;
+    map_cols = map_rows = 1;
     for (i = 0; i < MAP_W * MAP_W; i++) {
         u8 v = level_map[n][i];
         map[i] = v;
         dooramt[i] = 0;
+        seen[i] = 0;
+        if (v) {
+            if ((i & (MAP_W - 1)) >= map_cols) map_cols = (i & (MAP_W - 1)) + 1;
+            if (i / MAP_W >= map_rows) map_rows = i / MAP_W + 1;
+        }
         if ((v == W_DOOR || v == W_LOCKED) && ndoors < 48) {
             doors[ndoors].cell = i;
             doors[ndoors].want = doors[ndoors].timer = 0;
