@@ -193,7 +193,8 @@ void render_view(void)
 }
 
 /* The automap, in place of the 3D view: two pixels to the map cell, north
-   up, in the middle of the view, showing what the rays have reached so far.
+   up, in the middle of the view, showing what the rays have reached so far
+   and the monsters, the key and the other pickups that are there.
    The view holds 40 by 24 cells; the levels are smaller than that. */
 void render_map(void)
 {
@@ -215,6 +216,22 @@ void render_map(void)
                 u8 col = dooramt[r * MAP_W + c] > 16 ? 2 : wallcol[m[c]];
                 d[0] = d[1] = d[VIEW_W] = d[VIEW_W + 1] = col;
             }
+    }
+    /* monsters and things to pick up, where the map is already drawn */
+    for (r = 0; r < MAX_THINGS; r++) {
+        const Thing *t = &things[r];
+        u8 col;
+        if (!t->type || t->type > T_GOLD || t->state == ST_DEAD)
+            continue;
+        if (!seen[(t->y >> 8) * MAP_W + (t->x >> 8)] || (t->y >> 8) >= rows)
+            continue;
+        col = t->type <= T_KING ? 13 : t->type == T_KEY || t->type == T_GOLD ? 14 : 8;
+        px = ox + (t->x >> 7);
+        py = oy + (t->y >> 7);
+        chunky[py * VIEW_W + px] = col;
+        if (t->type == T_KING)                 /* the king is a bigger blot */
+            chunky[py * VIEW_W + px + 1] = chunky[(py + 1) * VIEW_W + px] =
+                chunky[(py + 1) * VIEW_W + px + 1] = col;
     }
     px = ox + (pl.x >> 7);
     py = oy + (pl.y >> 7);
