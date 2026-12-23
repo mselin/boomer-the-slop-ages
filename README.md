@@ -21,6 +21,9 @@ By hand. Uphill. They call him the Boomer.
 - Three levels: *The Gunk Gate*, *Hall of Hallucinations*, *Throne of Slop*,
   with doors, a locked door and its key, coffee for health, bolts, shot and
   gold.
+- To find the way: an automap, a compass in the status bar, rooms with
+  walls of their own (stone, wood, brick, blue stone), and boards beside the
+  doors that lead to the key, the exit and the king.
 
 ## Play
 

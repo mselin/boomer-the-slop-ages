@@ -262,10 +262,78 @@ def tex_goo():
     return c
 
 
+def tex_brick():
+    c = Canvas(fill=DRED)
+    rnd = random.Random(21)
+    for y in range(TEX):
+        for x in range(TEX):
+            if rnd.random() < 0.14:
+                c.p[y][x] = RED
+    for row in range(8):                    # eight courses of small bricks
+        y0 = row * 4
+        c.rect(0, y0 + 3, 31, y0 + 3, DBROWN)
+        for x in range(0 if row % 2 == 0 else 4, 32, 8):
+            c.rect(x, y0, x, y0 + 2, DBROWN)
+    return c
+
+
+def tex_blue():
+    return stone(22).remap({GREY: BLUE, DGREY: DGREY, LGREY: LGREY})
+
+
+def sign(board, edge, seed):
+    """A board on a stone wall, for a picture that says what is behind the
+    door next to it."""
+    c = stone(seed)
+    c.rect(3, 5, 28, 26, edge)
+    c.rect(4, 6, 27, 25, board)
+    for x, y in ((5, 7), (26, 7), (5, 24), (26, 24)):   # nails
+        c.px(x, y, edge)
+    return c
+
+
+def tex_sign_key():
+    c = sign(DBROWN, BLACK, 23)
+    c.ell(10, 15.5, 4.6, 4.6, GOLD, hi=WHITE)
+    c.ell(10, 15.5, 1.8, 1.8, DBROWN)
+    c.rect(14, 14, 25, 16, GOLD)
+    c.rect(20, 17, 21, 20, GOLD)
+    c.rect(24, 17, 25, 21, GOLD)
+    return c
+
+
+def tex_sign_exit():
+    c = sign(DGREEN, BLACK, 24)
+    for i, ch in enumerate("EXIT"):         # the 5x7 font, twice as tall
+        rows = bytes.fromhex(TEXT_FONT[ch])
+        for j in range(7):
+            for k in range(5):
+                if rows[j] >> (4 - k) & 1:
+                    c.rect(5 + i * 6 + k, 9 + j * 2, 5 + i * 6 + k, 10 + j * 2, SLIME)
+    return c
+
+
+def tex_sign_king():
+    c = sign(DRED, BLACK, 25)
+    c.rect(8, 16, 23, 21, GOLD)             # a crown
+    for x in (8, 15, 22):
+        c.rect(x, 10, x + 1, 16, GOLD)
+        c.px(x, 9, WHITE)
+        c.px(x + 1, 9, WHITE)
+    for x in (11, 12, 19, 20):
+        c.rect(x, 13, x, 16, GOLD)
+    c.rect(8, 22, 23, 22, BROWN)
+    for x in (11, 15, 20):
+        c.px(x, 19, RED)
+    return c
+
+
 TEXTURES = [("STONE", tex_stone), ("SLIME", tex_slime), ("WOOD", tex_wood),
             ("DOOR", lambda: door(False)), ("LOCKED", lambda: door(True)),
             ("BANNER", tex_banner), ("BOOKS", tex_books), ("EXIT", tex_exit),
-            ("TORCH", tex_torch), ("GOO", tex_goo)]
+            ("TORCH", tex_torch), ("GOO", tex_goo),
+            ("BRICK", tex_brick), ("BLUE", tex_blue), ("SIGN_KEY", tex_sign_key),
+            ("SIGN_EXIT", tex_sign_exit), ("SIGN_KING", tex_sign_king)]
 
 
 # ---------------------------------------------------------------- monsters
@@ -738,72 +806,75 @@ def title_picture():
 
 # ---------------------------------------------------------------- levels
 # # stone   S slimy stone  W wood  B banner  K books  T torch  G goo
+# R brick   M blue stone
 # D door    L locked door  X exit
+# Y E C     signs beside a door: the key, the exit, the king is through here
 # > < ^ v player start and heading
 # b blob    m prompt wizard  Q the slop king
 # c coffee  a bolts  s shot  k key  u blunderbuss  g gold
 # o barrel  i candles  n bones
 LEVELS = [
     ("I: THE GUNK GATE", (0x223, 0x001, 0x100, 0x432), """
-########################
-#>..#.....T...........c#
-#...D..b..D....b...#...#
-#...#.....#........#.a.#
-##D###SSS####D######...#
-#.....S.g.S......#..b..#
-#..b..S...D..o...###D###
-#.....SSSSS......D....k#
-#o..i............#..m..#
-####D######BB#####...g.#
-#...a.#..........#######
-#..b..#...b..b...L....XX
-#.....D....n.....#.c..XX
-#u..c.#..i....o..#######
-########################
+##################MMMMMM
+#>..#.....T...........cM
+#...D..b..D....b...M...M
+#...#.....#........M.a.M
+##D###SSS####D####MM...M
+#.....S.g.S......#..b..M
+#..b..S...D..o...RRRDRRR
+#.....SSSSS......D....kR
+#o..i............Y..m..R
+#WWWDW#####BB####R...g.R
+W...a.W..........RRRRRRR
+W..b..W...b..b...L....XX
+W.....D....n.....E.c..XX
+Wu..c.W..i....o..#######
+WWWWWWW#################
 """),
     ("II: HALL OF HALLUCINATIONS", (0x224, 0x001, 0x001, 0x235), """
 ############################
 #>...K.....K...m...K......g#
 #....K..b..K.......K..b....#
 #....D.....D...o...D.....a.#
-#KK.KK.....KKKDKKKKK..KKKKK#
-#....#..i..#.......#..#...k#
-#.c..#.....#..b.b..#..D..m.#
-#....###D###.......#..#....#
-#..b...#.#....m....#..######
+#KK.KK.....KKKDKKKKK..RRRRRR
+#....#..i..#.......#..Y...kR
+#.c..#.....#..b.b..#..D..m.R
+#....###D###.......#..R....R
+#..b...#.#....m....#..RRRRRR
 #......#.#######D###.......#
-###D####.......#......b..c.#
-#......#..b....#..SSS......#
-#.a..m.D.......T..SgS...b..#
-#......#...s...#..SDS......#
-########T#L#####.......o...#
-#c.....#...#..........m....#
-#..n...#.b.#################
-#s.....D...D....b......c.XX#
-#......#...#..i.......a..XX#
-############################
+WWWDWWW#.......#......b..c.#
+W......W..b....#..SSS......#
+W.a..m.D.......T..SgS...b..#
+W......W...s...#..SDS......#
+WWWWWWWWT#LE####.......o...#
+Wc.....W...#..........m....#
+W..n...W.b.MMMMMMMMMMMMMMMMM
+Ws.....D...D....b......c.XXM
+W......W...M..i.......a..XXM
+WWWWWWWW###MMMMMMMMMMMMMMMMM
 """),
     ("III: THRONE OF SLOP", (0x132, 0x010, 0x010, 0x253), """
-##########################
-#>....S.........S....c.a.#
-#.....D...b.....D........#
-#..a..S......b..S..m.....#
-#SS.SSS.........SSSSDSSSS#
-#.....S..m......G........#
-#.b...SSSSSDSSSSG..b..b..#
-#.....S.c.....s.G........#
-#..o..S....o....GGGGDGGGG#
-#.....D.........G.......G#
-#S.SSSS..b...b..G.g...g.G#
-#.....S.........G.......G#
-#.s.c.SSSSSSSSSSG...Q...G#
-#.....D..a.s.c..D.......G#
-#.n...S.........G.g...g.G#
-#SSSSSSSSSSSSSSSGGGGGGGGG#
+################RRRRRRRRRR
+#>....S.........S....c.a.R
+#.....D...b.....D........R
+#..a..S......b..S..m.....R
+#SS.SSS.........MMMMDMMMMM
+W.....S..m......G........M
+W.b...SSSSSDSSSSG..b..b..M
+W.....S.c.....s.G........M
+W..o..S....o....GGGGDCGGGG
+W.....D.........G.......G#
+WS.SSSS..b...b..G.g...g.G#
+W.....S.........G.......G#
+W.s.c.SSSSSSSSSSC...Q...G#
+W.....D..a.s.c..D.......G#
+W.n...S.........G.g...g.G#
+WWWWWWWSSSSSSSSSGGGGGGGGG#
 ##########################
 """),
 ]
-WALLS = {"#": 1, "S": 2, "W": 3, "D": 4, "L": 5, "B": 6, "K": 7, "X": 8, "T": 9, "G": 10}
+WALLS = {"#": 1, "S": 2, "W": 3, "D": 4, "L": 5, "B": 6, "K": 7, "X": 8, "T": 9, "G": 10,
+         "R": 11, "M": 12, "Y": 13, "E": 14, "C": 15}
 THINGS = "bmQcaskugoin"            # thing type = index + 1
 HEADINGS = {">": 0, "v": 256, "<": 512, "^": 768}
 MAP_W = 32

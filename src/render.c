@@ -199,7 +199,9 @@ void render_view(void)
 void render_map(void)
 {
     static const s8 nose[8][2] = { {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1} };
-    static const u8 wallcol[] = { 2, 4, 6, 10, 10, 13, 4, 10, 8, 4, 7 };
+    /* floor, then the walls in the order of the W_ numbers; the signs take
+       the colour of what they point out */
+    static const u8 wallcol[] = { 2, 4, 6, 10, 10, 13, 4, 10, 8, 4, 7, 12, 3, 14, 8, 12 };
     int rows = map_rows > VIEW_H / 2 ? VIEW_H / 2 : map_rows;
     int ox = (VIEW_W - 2 * map_cols) >> 1, oy = (VIEW_H - 2 * rows) >> 1;
     int r, c, px, py;
