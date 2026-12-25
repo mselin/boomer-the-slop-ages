@@ -54,7 +54,7 @@ static void walls(void)
         u32 sdx, sdy, perp;
         s16 stepx, stepy;
         u16 cell = (pl.y >> 8) * MAP_W + (pl.x >> 8);
-        u8 side, wall, shade;
+        u8 side, wall, shade, flip;
 
         if (adx < 128) adx = 128;
         if (ady < 128) ady = 128;
@@ -76,11 +76,13 @@ static void walls(void)
             /* where along the wall, 0-31 */
             if (side == 0) {
                 tx = (u16)(pl.y + (s16)(muls((s16)perp, rdy) >> 14)) >> 3 & 31;
-                if (rdx < 0) tx = 31 - tx;
+                flip = rdx < 0;
             } else {
                 tx = (u16)(pl.x + (s16)(muls((s16)perp, rdx) >> 14)) >> 3 & 31;
-                if (rdy > 0) tx = 31 - tx;
+                flip = rdy > 0;
             }
+            /* a wall is drawn the same way round from either side */
+            if (flip) tx = 31 - tx;
             if (dooramt[cell]) {               /* a door slides aside */
                 if (tx < dooramt[cell])
                     continue;
@@ -93,6 +95,10 @@ static void walls(void)
         h = divu(FOCAL, (u16)perp);
         shade = (perp >= 0x280) + (perp >= 0x580) + side;
         if (shade > 2) shade = 2;
+        /* so that a sign's arrow points the same way on the map from both
+           sides, the far side shows the other one of its pair */
+        if (flip && wall >= W_SIGN_KEY_L)
+            wall = ((wall - W_SIGN_KEY_L) ^ 1) + W_SIGN_KEY_L;
         draw_wall_col(dst, tex_data[(wall - 1) * 3 + shade] + tx * TEX, h);
     }
 }
@@ -201,7 +207,7 @@ void render_map(void)
     static const s8 nose[8][2] = { {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1} };
     /* floor, then the walls in the order of the W_ numbers; the signs take
        the colour of what they point out */
-    static const u8 wallcol[] = { 2, 4, 6, 10, 10, 13, 4, 10, 8, 4, 7, 12, 3, 14, 8, 12 };
+    static const u8 wallcol[] = { 2, 4, 6, 10, 10, 13, 4, 10, 8, 4, 7, 12, 3, 14, 14, 8, 8, 12, 12 };
     int rows = map_rows > VIEW_H / 2 ? VIEW_H / 2 : map_rows;
     int ox = (VIEW_W - 2 * map_cols) >> 1, oy = (VIEW_H - 2 * rows) >> 1;
     int r, c, px, py;

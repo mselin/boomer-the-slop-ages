@@ -292,48 +292,64 @@ def sign(board, edge, seed):
     return c
 
 
-def tex_sign_key():
+def arrow(c, right):
+    """A white arrow along the bottom of a sign's board."""
+    pts = [(8, 21, 25, 22), (7, 19, 7, 24), (6, 20, 6, 23), (5, 21, 5, 22)]
+    for x0, y0, x1, y1 in pts:
+        if right:
+            x0, x1 = 31 - x1, 31 - x0
+        c.rect(x0, y0, x1, y1, WHITE)
+    return c
+
+
+def tex_sign_key(right):
     c = sign(DBROWN, BLACK, 23)
-    c.ell(10, 15.5, 4.6, 4.6, GOLD, hi=WHITE)
-    c.ell(10, 15.5, 1.8, 1.8, DBROWN)
-    c.rect(14, 14, 25, 16, GOLD)
-    c.rect(20, 17, 21, 20, GOLD)
-    c.rect(24, 17, 25, 21, GOLD)
-    return c
+    c.ell(9, 12, 3.6, 3.6, GOLD, hi=WHITE)
+    c.ell(9, 12, 1.3, 1.3, DBROWN)
+    c.rect(12, 11, 24, 12, GOLD)
+    c.rect(19, 13, 20, 15, GOLD)
+    c.rect(23, 13, 24, 16, GOLD)
+    return arrow(c, right)
 
 
-def tex_sign_exit():
+def tex_sign_exit(right):
     c = sign(DGREEN, BLACK, 24)
-    for i, ch in enumerate("EXIT"):         # the 5x7 font, twice as tall
-        rows = bytes.fromhex(TEXT_FONT[ch])
-        for j in range(7):
+    y = 7
+    for j in range(7):                      # the 5x7 font, rows of 2 and 1
+        tall = 2 if j % 2 == 0 else 1
+        for i, ch in enumerate("EXIT"):
+            r = bytes.fromhex(TEXT_FONT[ch])[j]
             for k in range(5):
-                if rows[j] >> (4 - k) & 1:
-                    c.rect(5 + i * 6 + k, 9 + j * 2, 5 + i * 6 + k, 10 + j * 2, SLIME)
-    return c
+                if r >> (4 - k) & 1:
+                    c.rect(5 + i * 6 + k, y, 5 + i * 6 + k, y + tall - 1, SLIME)
+        y += tall
+    return arrow(c, right)
 
 
-def tex_sign_king():
+def tex_sign_king(right):
     c = sign(DRED, BLACK, 25)
-    c.rect(8, 16, 23, 21, GOLD)             # a crown
+    c.rect(8, 13, 23, 16, GOLD)             # a crown
     for x in (8, 15, 22):
-        c.rect(x, 10, x + 1, 16, GOLD)
-        c.px(x, 9, WHITE)
-        c.px(x + 1, 9, WHITE)
+        c.rect(x, 8, x + 1, 13, GOLD)
+        c.px(x, 7, WHITE)
+        c.px(x + 1, 7, WHITE)
     for x in (11, 12, 19, 20):
-        c.rect(x, 13, x, 16, GOLD)
-    c.rect(8, 22, 23, 22, BROWN)
+        c.rect(x, 10, x, 13, GOLD)
+    c.rect(8, 17, 23, 17, BROWN)
     for x in (11, 15, 20):
-        c.px(x, 19, RED)
-    return c
+        c.px(x, 15, RED)
+    return arrow(c, right)
 
 
 TEXTURES = [("STONE", tex_stone), ("SLIME", tex_slime), ("WOOD", tex_wood),
             ("DOOR", lambda: door(False)), ("LOCKED", lambda: door(True)),
             ("BANNER", tex_banner), ("BOOKS", tex_books), ("EXIT", tex_exit),
             ("TORCH", tex_torch), ("GOO", tex_goo),
-            ("BRICK", tex_brick), ("BLUE", tex_blue), ("SIGN_KEY", tex_sign_key),
-            ("SIGN_EXIT", tex_sign_exit), ("SIGN_KING", tex_sign_king)]
+            ("BRICK", tex_brick), ("BLUE", tex_blue), # the signs come in pairs, arrow left then arrow right: render.c swaps
+            # the two when it shows a wall from its other side
+            ("SIGN_KEY_L", lambda: tex_sign_key(False)), ("SIGN_KEY_R", lambda: tex_sign_key(True)),
+            ("SIGN_EXIT_L", lambda: tex_sign_exit(False)), ("SIGN_EXIT_R", lambda: tex_sign_exit(True)),
+            ("SIGN_KING_L", lambda: tex_sign_king(False)), ("SIGN_KING_R", lambda: tex_sign_king(True))]
 
 
 # ---------------------------------------------------------------- monsters
@@ -808,7 +824,9 @@ def title_picture():
 # # stone   S slimy stone  W wood  B banner  K books  T torch  G goo
 # R brick   M blue stone
 # D door    L locked door  X exit
-# Y E C     signs beside a door: the key, the exit, the king is through here
+# 1 2  3 4  5 6   signs beside a door, to the key, the exit, the king: the
+#           odd one has its arrow to the west or north, the even one to the
+#           east or south, whichever side the wall is seen from
 # > < ^ v player start and heading
 # b blob    m prompt wizard  Q the slop king
 # c coffee  a bolts  s shot  k key  u blunderbuss  g gold
@@ -823,11 +841,11 @@ LEVELS = [
 #.....S.g.S......#..b..M
 #..b..S...D..o...RRRDRRR
 #.....SSSSS......D....kR
-#o..i............Y..m..R
+#o..i............1..m..R
 #WWWDW#####BB####R...g.R
 W...a.W..........RRRRRRR
 W..b..W...b..b...L....XX
-W.....D....n.....E.c..XX
+W.....D....n.....3.c..XX
 Wu..c.W..i....o..#######
 WWWWWWW#################
 """),
@@ -837,7 +855,7 @@ WWWWWWW#################
 #....K..b..K.......K..b....#
 #....D.....D...o...D.....a.#
 #KK.KK.....KKKDKKKKK..RRRRRR
-#....#..i..#.......#..Y...kR
+#....#..i..#.......#..2...kR
 #.c..#.....#..b.b..#..D..m.R
 #....###D###.......#..R....R
 #..b...#.#....m....#..RRRRRR
@@ -846,7 +864,7 @@ WWWDWWW#.......#......b..c.#
 W......W..b....#..SSS......#
 W.a..m.D.......T..SgS...b..#
 W......W...s...#..SDS......#
-WWWWWWWWT#LE####.......o...#
+WWWWWWWWT#L3####.......o...#
 Wc.....W...#..........m....#
 W..n...W.b.MMMMMMMMMMMMMMMMM
 Ws.....D...D....b......c.XXM
@@ -862,11 +880,11 @@ WWWWWWWW###MMMMMMMMMMMMMMMMM
 W.....S..m......G........M
 W.b...SSSSSDSSSSG..b..b..M
 W.....S.c.....s.G........M
-W..o..S....o....GGGGDCGGGG
+W..o..S....o....GGGGD5GGGG
 W.....D.........G.......G#
 WS.SSSS..b...b..G.g...g.G#
 W.....S.........G.......G#
-W.s.c.SSSSSSSSSSC...Q...G#
+W.s.c.SSSSSSSSSS6...Q...G#
 W.....D..a.s.c..D.......G#
 W.n...S.........G.g...g.G#
 WWWWWWWSSSSSSSSSGGGGGGGGG#
@@ -874,7 +892,8 @@ WWWWWWWSSSSSSSSSGGGGGGGGG#
 """),
 ]
 WALLS = {"#": 1, "S": 2, "W": 3, "D": 4, "L": 5, "B": 6, "K": 7, "X": 8, "T": 9, "G": 10,
-         "R": 11, "M": 12, "Y": 13, "E": 14, "C": 15}
+         "R": 11, "M": 12,
+         "1": 13, "2": 14, "3": 15, "4": 16, "5": 17, "6": 18}
 THINGS = "bmQcaskugoin"            # thing type = index + 1
 HEADINGS = {">": 0, "v": 256, "<": 512, "^": 768}
 MAP_W = 32
