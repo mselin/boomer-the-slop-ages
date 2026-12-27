@@ -66,6 +66,9 @@ jobs:
         with:
           path: build/site
           name: github-pages-${{ github.run_attempt }}
+      # The deploy step now and then asks for the upload before GitHub
+      # lists it, and fails; a short wait avoids that.
+      - run: sleep 20
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
