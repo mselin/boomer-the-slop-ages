@@ -23,7 +23,8 @@ By hand. Uphill. They call him the Boomer.
   gold.
 - To find the way: an automap, a compass in the status bar, rooms with
   walls of their own (stone, wood, brick, blue stone), and boards with an
-  arrow beside the doors that lead to the key, the exit and the king.
+  arrow beside the doors that lead to the key, the exit and the king, and
+  more of them along the way there.
 
 ## Play
 

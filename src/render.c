@@ -95,10 +95,20 @@ static void walls(void)
         h = divu(FOCAL, (u16)perp);
         shade = (perp >= 0x280) + (perp >= 0x580) + side;
         if (shade > 2) shade = 2;
-        /* so that a sign's arrow points the same way on the map from both
-           sides, the far side shows the other one of its pair */
-        if (flip && wall >= W_SIGN_KEY_L)
-            wall = ((wall - W_SIGN_KEY_L) ^ 1) + W_SIGN_KEY_L;
+        /* A sign's number says what it shows, which faces show it and which
+           way its arrow points on the map (see tools/gen_assets.py).  Seen
+           from the far side, it is the other picture of the pair that
+           points that way. */
+        if (wall >= W_SIGN_KEY_L) {
+            static const u8 pic[18] = { 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4 };
+            static const u8 faces[18] = { 0, 0, 1, 1, 2, 2, 0, 0, 1, 1, 2, 2, 0, 0, 1, 1, 2, 2 };
+            u8 n = wall - W_SIGN_KEY_L, f = faces[n];
+            u8 low = flip == side;             /* looking from the north or west */
+            if ((f == 1 && !low) || (f == 2 && low))
+                wall = W_STONE;
+            else
+                wall = W_SIGN_KEY_L + pic[n] + ((n & 1) ^ flip);
+        }
         draw_wall_col(dst, tex_data[(wall - 1) * 3 + shade] + tx * TEX, h);
     }
 }
@@ -205,9 +215,10 @@ void render_view(void)
 void render_map(void)
 {
     static const s8 nose[8][2] = { {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1} };
-    /* floor, then the walls in the order of the W_ numbers; the signs take
-       the colour of what they point out */
-    static const u8 wallcol[] = { 2, 4, 6, 10, 10, 13, 4, 10, 8, 4, 7, 12, 3, 14, 14, 8, 8, 12, 12 };
+    /* floor, then the walls in the order of the W_ numbers; a sign takes
+       the colour of what it points out */
+    static const u8 wallcol[] = { 2, 4, 6, 10, 10, 13, 4, 10, 8, 4, 7, 12, 3 };
+    static const u8 signcol[] = { 14, 8, 12 };
     int rows = map_rows > VIEW_H / 2 ? VIEW_H / 2 : map_rows;
     int ox = (VIEW_W - 2 * map_cols) >> 1, oy = (VIEW_H - 2 * rows) >> 1;
     int r, c, px, py;
@@ -221,7 +232,8 @@ void render_map(void)
         for (c = 0; c < map_cols; c++, d += 2)
             if (s[c]) {
                 /* an open door shows as floor */
-                u8 col = dooramt[r * MAP_W + c] > 16 ? 2 : wallcol[m[c]];
+                u8 col = m[c] >= W_SIGN_KEY_L ? signcol[(m[c] - W_SIGN_KEY_L) / 6]
+                       : dooramt[r * MAP_W + c] > 16 ? 2 : wallcol[m[c]];
                 d[0] = d[1] = d[VIEW_W] = d[VIEW_W + 1] = col;
             }
     }
