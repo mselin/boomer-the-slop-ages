@@ -186,6 +186,36 @@ static Thing *spawn(u8 type, s16 x, s16 y)
     return 0;
 }
 
+/* The king: he does not flinch, he burps up two blobs when he is down to
+   two thirds and to one third, and below half he is quicker and throws five
+   balls instead of three. */
+#define KING_HP 90
+#define KING_ANGRY(t) ((t)->hp <= KING_HP / 2)
+static u8 king_burps;
+
+static void king_hurt(Thing *t)
+{
+    static const s16 beside[4][2] = { {256, 0}, {-256, 0}, {0, 256}, {0, -256} };
+    int i, n = 0;
+    if (t->state == ST_IDLE)
+        t->state = ST_CHASE;
+    if (t->hp > KING_HP - (king_burps + 1) * (KING_HP / 3) || king_burps >= 2)
+        return;
+    king_burps++;
+    for (i = 0; i < 4 && n < 2; i++) {
+        s16 x = t->x + beside[i][0], y = t->y + beside[i][1];
+        Thing *b;
+        if (blocked(x, y, 70) || !(b = spawn(T_BLOB, x, y)))
+            continue;
+        b->hp = 3;
+        b->state = ST_CHASE;
+        monsters++;
+        n++;
+    }
+    say(king_burps == 1 ? "THE KING BURPS UP MORE SLOP." : "HE IS HALLUCINATING HARDER!");
+    hud_dirty = 1;
+}
+
 static void hurt_thing(Thing *t, int dmg)
 {
     t->hp -= dmg;
@@ -201,9 +231,12 @@ static void hurt_thing(Thing *t, int dmg)
             say("AND STAY OUT OF MY TIMELINE!");
         } else if ((rnd() & 3) == 0 || kills == 1)
             quip();
+    } else if (t->type == T_KING) {
+        king_hurt(t);
+        plat_sfx(SFX_SPLAT);
     } else {
         t->state = ST_HURT;
-        t->timer = t->type == T_KING ? 2 : 5;
+        t->timer = 5;
         plat_sfx(SFX_SPLAT);
     }
 }
@@ -452,6 +485,10 @@ static void monster_tick(Thing *t, int i)
                 throw_ball(t, dx, dy, d, -2);
                 throw_ball(t, dx, dy, d, 0);
                 throw_ball(t, dx, dy, d, 2);
+                if (KING_ANGRY(t)) {
+                    throw_ball(t, dx, dy, d, -4);
+                    throw_ball(t, dx, dy, d, 4);
+                }
                 plat_sfx(SFX_CAST);
             }
         }
@@ -480,12 +517,12 @@ static void monster_tick(Thing *t, int i)
         if (!t->cool && (d < 440 || (slot && los(t->x, t->y, pl.x, pl.y)))) {
             t->state = ST_ATTACK;
             t->timer = 9;
-            t->cool = 28 + (rnd() & 15);
+            t->cool = KING_ANGRY(t) ? 16 + (rnd() & 7) : 28 + (rnd() & 15);
             return;
         }
         if (d < 420)
             return;
-        speed = 13;
+        speed = KING_ANGRY(t) ? 19 : 13;
     }
     vx = divs(MULS(dx, speed), d);
     vy = divs(MULS(dy, speed), d);
@@ -571,13 +608,14 @@ void level_load(int n)
         }
     }
     monsters = kills = 0;
+    king_burps = 0;
     for (i = 0; i < MAX_THINGS; i++)
         things[i].type = 0;
     for (i = 0; i < 64 && level_things[n][i][0]; i++) {
         Thing *t = spawn(level_things[n][i][0], level_things[n][i][1] << 8 | 128,
                          level_things[n][i][2] << 8 | 128);
         if (t->type <= T_KING) {
-            t->hp = t->type == T_BLOB ? 3 : t->type == T_MAGE ? 5 : 45;
+            t->hp = t->type == T_BLOB ? 3 : t->type == T_MAGE ? 5 : KING_HP;
             monsters++;
         }
     }
