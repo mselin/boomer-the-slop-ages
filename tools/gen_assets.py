@@ -899,18 +899,20 @@ WWWWWWWW###MMMMMMMMMMMMMMMMM
 W.....S..m......G........M
 W.b...SSSSSDSSSSG..b..b..M
 W.....S.c.....s.G........M
-W..o..S....o....GGGGD5GGGG
+W..o..S....o....GGGGL5GGGG
 W.....D.........G.......G#
 WS.SSSS..b...b..G.g...g.G#
-W.....S.........G.......G#
+W.....S........kG.......G#
 W.s.c.SSSSSSSSSS6...Q...G#
-W.....D..a.s.c..D.......G#
+W.....D..a.s.c..L.......G#
 W.n...S.........G.g...g.G#
 WWWWWWWSSSSSSSSSGGGGGGGGG#
 ##########################
 """, [
         (3, 0, "king", "E", "S"), (11, 0, "king", "E", "S"), (22, 4, "king", "W", "N"),
         (0, 7, "king", "S", "E"), (3, 15, "king", "E", "N"), (10, 15, "king", "E", "N"),
+        # both doors of the throne room are locked; the key is in the middle room
+        (4, 0, "key", "E", "S"), (10, 6, "key", "E", "N"), (6, 8, "key", "S", "W"),
     ]),
 ]
 WALLS = {"#": 1, "S": 2, "W": 3, "D": 4, "L": 5, "B": 6, "K": 7, "X": 8, "T": 9, "G": 10,
@@ -971,6 +973,8 @@ def build_level(text, signs=()):
         assert (x, y) in seen, "thing at %d,%d is walled in" % (x, y)
         goal = goal or t == THINGS.index("Q") + 1
     assert goal, "no way out"
+    assert WALLS["L"] not in cells or THINGS.index("k") + 1 in [t for t, _, _ in things], \
+        "a locked door and no key"
     assert len(things) <= 60
     return cells, things, start
 
